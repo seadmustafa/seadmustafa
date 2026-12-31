@@ -10,6 +10,7 @@ import sys
 import urllib.parse
 import urllib.request
 from datetime import date
+from functools import lru_cache
 from html import escape
 from pathlib import Path
 
@@ -20,9 +21,11 @@ SITE = "https://seadmustafa.github.io"
 BOARD = ROOT / "data/sudoku.json"
 STATS = ROOT / "data/stats.json"
 FIRST_YEAR = 2016
+ROLES = ("Forward Deployed Engineer", "Solution Architect")
 CLUES = 36
 TITLE = "Sudoku move"
 
+TITLES = {"mobility-logistics-system": "Beko Travel", "FT_Platform": "French Tacos"}
 PICKS = ["polyglot-bank", "dino-rush-ar", "Teamviewer", "JobFinder"]
 EPISODES = [
     ("polyglot-bank", "A digital bank built as microservices in six languages"),
@@ -32,7 +35,6 @@ EPISODES = [
     ("dino-rush-ar", "A T-Rex that bursts out of your floor in augmented reality"),
     ("JobFinder", "Finds new developer jobs and sends them to your WhatsApp"),
 ]
-CAST = ["Java", "Spring Boot", "React", "TypeScript", "Kotlin", "Go", "Python", "PostgreSQL"]
 
 
 # ---------- GitHub ----------
@@ -51,21 +53,42 @@ def api(path, body=None, method=None):
 
 
 def fetch_stats():
-    query = """query($u:String!){user(login:$u){contributionsCollection{contributionCalendar{
-      totalContributions weeks{contributionDays{date contributionCount}}}}}}"""
-    answer = api("graphql", {"query": query, "variables": {"u": USER}})
-    calendar = answer["data"]["user"]["contributionsCollection"]["contributionCalendar"]
-    days = [d for w in calendar["weeks"] for d in w["contributionDays"]]
-    current, longest = streaks([(d["date"], d["contributionCount"]) for d in days])
+    today = date.today()
+    # Early in the year the new bar would be almost empty, so the charts wait for it to fill up.
+    last_year = today.year if today.month > 3 else today.year - 1
+    years = "".join(
+        f'y{y}:contributionsCollection(from:"{y}-01-01T00:00:00Z",to:"{y}-12-31T23:59:59Z")'
+        "{contributionCalendar{totalContributions}}" for y in range(FIRST_YEAR, last_year + 1))
+    query = f"""query($u:String!){{user(login:$u){{{years} contributionsCollection{{contributionCalendar{{
+      totalContributions weeks{{contributionDays{{date contributionCount}}}}}}}}}}}}"""
+    user = api("graphql", {"query": query, "variables": {"u": USER}})["data"]["user"]
+    calendar = user["contributionsCollection"]["contributionCalendar"]
+    days = [(d["date"], d["contributionCount"]) for w in calendar["weeks"] for d in w["contributionDays"]]
     repos = api(f"users/{USER}/repos?sort=pushed&per_page=100&type=owner")
     skip = {*PICKS, USER, f"{USER}.github.io"}
     recent = [r["name"] for r in repos if not r["fork"] and not r["archived"] and r["name"] not in skip]
-    return {
+    return summary(days, today) | {
         "contributions": calendar["totalContributions"],
-        "current": current,
-        "longest": longest,
+        "years": {str(y): user[f"y{y}"]["contributionCalendar"]["totalContributions"]
+                  for y in range(FIRST_YEAR, last_year + 1)},
         "repositories": api(f"users/{USER}")["public_repos"],
         "recent": recent[:4],
+    }
+
+
+def summary(days, today):
+    """Streaks, active days and the last 12 months, from (date, count) pairs."""
+    current, longest = streaks(days)
+    months = {}
+    for day, count in days:
+        months[day[:7]] = months.get(day[:7], 0) + count
+    if today.day < 8:
+        months.pop(today.isoformat()[:7], None)
+    return {
+        "current": current,
+        "longest": longest,
+        "active": sum(1 for _, count in days if count),
+        "months": dict(sorted(months.items())[-12:]),
     }
 
 
@@ -211,29 +234,37 @@ def draw_hero(stats, today):
     pen = ImageDraw.Draw(picture)
     pen.polygon([(96, 108), (96, 152), (130, 130)], fill="#ff6b35")
     pen.text((152, 144), "Now streaming", ember, font(sans, 40), anchor="ls")
-    for word, y in (("SEAD", 412), ("MUSTAFA", 668)):
-        pen.text((88, y), word, cream, font("Anton-Regular.ttf", 256), anchor="ls")
+    for word, y in (("SEAD", 398), ("MUSTAFA", 648)):
+        pen.text((88, y), word, cream, font("Anton-Regular.ttf", 250), anchor="ls")
+    for role, y in ((ROLES[0], 768), (ROLES[1], 850)):
+        big = font(sans, 56)
+        pen.text((92, y), role, cream, big, anchor="ls")
+        pen.rounded_rectangle((94, y + 13, 92 + pen.textlength(role, big), y + 19), 3, fill="#ff6b35")
     badge = f"Season {today.year - FIRST_YEAR + 1}"
-    small = font(sans, 37)
+    small = font(sans, 36)
     width = pen.textlength(badge, small) + 44
-    pen.rounded_rectangle((96, 724, 96 + width, 792), 12, outline="#ff6b35", width=4)
-    pen.text((118, 771), badge, ember, small, anchor="ls")
-    x = 96 + width + 40
-    for word in (f"{stats['repositories']} repositories", "Java"):
-        pen.text((x, 771), word, cream, small, anchor="ls")
-        x += pen.textlength(word, small) + 40
-    for line, y in (("Full stack developer in Istanbul.", 864), ("Java and Spring Boot at the core.", 920)):
-        pen.text((96, y), line, cream, font(sans, 38), anchor="ls")
+    pen.rounded_rectangle((94, 898, 94 + width, 960), 12, outline="#ff6b35", width=4)
+    pen.text((116, 942), badge, ember, small, anchor="ls")
+    x = 94 + width + 36
+    for word in (f"{stats['repositories']} repositories", "Istanbul"):
+        pen.text((x, 942), word, cream, small, anchor="ls")
+        x += pen.textlength(word, small) + 36
     picture.save(ROOT / "assets/hero.webp", quality=90, method=6)
+
+
+@lru_cache
+def load_font(name):
+    from fontTools.ttLib import TTFont
+
+    return TTFont(ROOT / "assets/fonts" / name)
 
 
 def glyphs(text, size, x, y, name):
     """Text as an SVG path, because a README picture can't load a web font."""
     from fontTools.pens.svgPathPen import SVGPathPen
     from fontTools.pens.transformPen import TransformPen
-    from fontTools.ttLib import TTFont
 
-    font = TTFont(ROOT / "assets/fonts" / name)
+    font = load_font(name)
     shapes, cmap, scale = font.getGlyphSet(), font.getBestCmap(), size / font["head"].unitsPerEm
     pen = SVGPathPen(shapes, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip("."))
     for char in text:
@@ -244,28 +275,93 @@ def glyphs(text, size, x, y, name):
 
 
 def draw_poster(repo, rank=None):
-    known = json.loads((ROOT / "data/posters.json").read_text())
-    look = known.get(repo) or {
-        "title": re.sub(r"[-_]+", " ", repo).upper(), "from": "#ff6b35", "to": "#120a07",
-        "art": '<path d="M206 34v76l64-38z" fill="#fff"/>',
-    }
-    size = 32
-    while glyphs(look["title"], size, 0, 0, "Anton-Regular.ttf")[1] > 288:
-        size -= 1
-    title = glyphs(look["title"], size, 16, 164, "Anton-Regular.ttf")[0]
-    number = f'<path d="{glyphs(str(rank), 58, 16, 66, "Anton-Regular.ttf")[0]}" fill="#fff"/>' if rank else ""
-    svg = (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="640" height="360">'
-        f'<defs><linearGradient id="g" x1="1" y1="0" x2="0" y2="1"><stop stop-color="{look["from"]}"/>'
-        f'<stop offset="1" stop-color="{look["to"]}"/></linearGradient><clipPath id="c">'
-        '<rect width="320" height="180" rx="8"/></clipPath></defs><g clip-path="url(#c)">'
-        f'<path d="M0 0h320v180H0z" fill="url(#g)"/>{look["art"]}'
-        f'<path d="{title}" fill="#fff" stroke="{look["to"]}" stroke-width="6" paint-order="stroke"/>{number}</g></svg>'
-    )
-    path = f"assets/posters/{repo}{f'-{rank}' if rank else ''}.svg"
+    """A real photo of the project's subject, darkened at the bottom so the title stays readable."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    photo = ROOT / f"assets/photos/{repo}.webp"
+    picture = Image.open(photo if photo.exists() else ROOT / "assets/photos/other.webp").convert("RGB")
+    picture = picture.resize((1280, 720))
+    shade = Image.linear_gradient("L").resize((1280, 720)).point(lambda v: max(0, v - 95) * 235 // 160)
+    if rank:
+        corner = Image.linear_gradient("L").rotate(180).resize((1280, 720)).point(lambda v: max(0, v - 150))
+        shade.paste(corner, (0, 0), corner)
+    picture.paste((18, 10, 7), (0, 0), shade)
+    pen = ImageDraw.Draw(picture)
+    title, size = TITLES.get(repo, re.sub(r"[-_]+", " ", repo)).upper(), 140
+
+    def anton(points):
+        return ImageFont.truetype(str(ROOT / "assets/fonts/Anton-Regular.ttf"), points)
+
+    while pen.textlength(title, anton(size)) > 1160:
+        size -= 4
+    pen.text((60, 660), title, "#fbf3ea", anton(size), anchor="ls")
+    if rank:
+        pen.text((60, 236), str(rank), "#ff6b35", anton(210), anchor="ls")
+    mask = Image.new("L", picture.size)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, 1279, 719), 28, fill=255)
+    picture.putalpha(mask)
+    path = f"assets/posters/{repo}{f'-{rank}' if rank else ''}.webp"
     (ROOT / "assets/posters").mkdir(exist_ok=True)
-    (ROOT / path).write_text(svg)
+    picture.resize((960, 540), Image.LANCZOS).save(ROOT / path, quality=84, method=6)
     return path
+
+
+def draw_chart(file, title, note, bars, label):
+    """Column chart as SVG. The highest bar is the story, so it alone gets the bright color."""
+    width, height, left, right, base, top = 640, 360, 24, 616, 312, 128
+    peak = max(value for _, value in bars) or 1
+    slot = (right - left) / len(bars)
+    bar = min(24, slot * .6)
+    sans = "Inter-SemiBold.ttf"
+
+    def text(words, size, x, y, fill, middle=False):
+        if middle:
+            x -= glyphs(words, size, 0, 0, sans)[1] / 2
+        return f'<path d="{glyphs(words, size, x, y, sans)[0]}" fill="{fill}"/>'
+
+    size = 25
+    while glyphs(title, size, 0, 0, sans)[1] > right - left:
+        size -= 1
+    parts = [text(title, size, left, 50, "#fbf3ea"), text(note, 17, left, 80, "#cdb8a8"),
+             f'<path d="M{left} {base}h{right - left}v1H{left}z" fill="#5b4338"/>']
+    for i, (name, value) in enumerate(bars):
+        x, tall = left + slot * (i + .5), (base - top) * value / peak
+        best = value == peak
+        if value:
+            tall = max(tall, 2)
+            r = min(4, tall)
+            parts.append(
+                f'<path d="M{x - bar / 2:.1f} {base}V{base - tall + r:.1f}q0-{r} {r}-{r}h{bar - 2 * r:.1f}'
+                f'q{r} 0 {r} {r}V{base}z" fill="{"#ff6b35" if best else "#8f5a44"}"/>')
+        if best or name in label:
+            parts.append(text(f"{value:,}", 19 if best else 16, x, base - tall - 9, "#fbf3ea", True))
+        parts.append(text(name, 15, x, base + 24, "#fbf3ea" if best else "#cdb8a8", True))
+    (ROOT / f"assets/{file}.svg").write_text(
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">'
+        f'<rect width="{width}" height="{height}" rx="14" fill="#120a07"/>{"".join(parts)}</svg>')
+    return title
+
+
+def draw_charts(stats):
+    years, months = stats["years"], stats["months"]
+    last = max(years)
+    before = {y: n for y, n in years.items() if y != last}
+    record = max(before, key=before.get)
+    title = f"{years[last]:,} contributions in {last}"
+    if years[last] >= 2 * before[record]:
+        title += f", {years[last] / before[record]:.1f} times my previous best year"
+    elif years[last] > before[record]:
+        title += ", my best year yet"
+    first = draw_chart("years", title, "Contributions per year", list(years.items()), {record, str(int(last) - 1)})
+    top = max(months, key=months.get)
+    names = {m: date.fromisoformat(m + "-01") for m in months}
+    title = f"{names[top]:%B} was my busiest month, with {months[top]:,}"
+    if months[top] > before[record] and top[:4] == last:
+        title = f"{names[top]:%B} alone, with {months[top]:,}, beat every year before {last}"
+    runner = sorted(months, key=months.get)[-2]
+    second = draw_chart("months", title, "Contributions per month, last 12 months",
+                        [(f"{names[m]:%b}", n) for m, n in months.items()], {f"{names[runner]:%b}"})
+    return first, second
 
 
 def draw_static():
@@ -290,7 +386,6 @@ def draw_static():
                         f'<path d="M0 0h32v32H0z" fill="{fill}"/>{text}{lines}</svg>')
     labels = [("play", "Play the sudoku", "#ff6b35", "#1c0b03"), ("website", "Website", "#120a07", "#fbf3ea"),
               ("repositories", "All repositories", "#120a07", "#fbf3ea")]
-    labels += [(f"cast-{slug(name)}", name, "#120a07", "#fbf3ea") for name in CAST]
     (ROOT / "assets/labels").mkdir(exist_ok=True)
     for file, text, fill, ink in labels:
         path, end = glyphs(text, 15, 18, 27.5, "Inter-SemiBold.ttf")
@@ -301,8 +396,24 @@ def draw_static():
             f'<path d="{path}" fill="{ink}"/></svg>')
 
 
+    for group in technologies():
+        for item in group["items"]:
+            start = 36 if item["icon"] else 14
+            path, end = glyphs(item["name"], 14, start, 23, "Inter-SemiBold.ttf")
+            width = round(end + 14)
+            icon = f'<path transform="translate(12 10) scale(.6667)" d="{item["icon"]}" fill="#ff8a5c"/>' if item["icon"] else ""
+            (ROOT / f"assets/badges/{slug(item['name'])}.svg").write_text(
+                f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="36" viewBox="0 0 {width} 36">'
+                f'<rect x=".5" y=".5" width="{width - 1}" height="35" rx="6" fill="#120a07" stroke="#57392b"/>'
+                f'{icon}<path d="{path}" fill="#fbf3ea"/></svg>')
+
+
+def technologies():
+    return json.loads((ROOT / "data/technologies.json").read_text())
+
+
 def slug(name):
-    return name.lower().replace(" ", "-")
+    return re.sub(r"[^a-z0-9]+", "-", name.lower().replace("#", "sharp")).strip("-")
 
 
 # ---------- README ----------
@@ -319,7 +430,7 @@ def board_html(game):
             else:
                 kind = f"move{moves[cell]}" if cell in moves else "empty"
             number = "" if kind == "empty" else kind[-1]
-            image = (f'<img src="assets/cells/{kind}-{spot}.svg" width="32" height="32" align="top" '
+            image = (f'<img src="assets/cells/{kind}-{spot}.svg" width="30" height="30" align="top" '
                      f'alt="{number or "Empty, " + place(cell)}">')
             if kind == "empty":
                 query = urllib.parse.urlencode({
@@ -354,13 +465,30 @@ def readme(stats, game):
             for m in reversed(game["moves"][-3:]))
     else:
         log = '<p align="center">No moves yet. The first one is yours.</p>'
+    def badge(item):
+        site = item["repos"] == ["site"]
+        link = SITE if site else f"https://github.com/{USER}/{item['repos'][0]}"
+        used = "Listed on my website" if site else "Used in " + ", ".join(item["repos"])
+        return (f'<a href="{link}"><img src="assets/badges/{slug(item["name"])}.svg" height="36" '
+                f'alt="{item["name"]}" title="{item["name"]}. {used}"></a>')
+
+    groups = technologies()
+    tech = "\n\n".join(
+        f'<details{" open" if i < 2 else ""}>\n<summary><b>{g["group"]}</b> ({len(g["items"])})</summary>\n\n'
+        + "\n".join(badge(item) for item in g["items"]) + "\n\n</details>" for i, g in enumerate(groups))
+    total = sum(len(g["items"]) for g in groups)
+    by_year, by_month = draw_charts(stats)
+    numbers = "\n".join(f"| {y} | {n:,} |" for y, n in reversed(stats["years"].items()))
+    month_numbers = "\n".join(f"| {date.fromisoformat(m + '-01'):%B %Y} | {n:,} |" for m, n in reversed(stats["months"].items()))
     season = date.today().year - FIRST_YEAR + 1
     episodes = "\n".join(
         f"| S{season}:E{i} | [**{name}**](https://github.com/{USER}/{name}) | {line} |"
         for i, (name, line) in enumerate(EPISODES, 1))
     days = lambda n: f"{n} day{'' if n == 1 else 's'}"
     return f"""<!-- Built by scripts/profile.py. Edit that file: changes made here are overwritten. -->
-<a href="https://github.com/{USER}"><img src="assets/hero.webp" width="100%" alt="Sead Mustafa, now streaming. Full stack developer in Istanbul, with Java and Spring Boot at the core."></a>
+<a href="https://github.com/{USER}"><img src="assets/hero.webp" width="100%" alt="Sead Mustafa, {ROLES[0]} and {ROLES[1]}, now streaming."></a>
+
+<h3 align="center"><ins>{ROLES[0]}</ins> &nbsp;/&nbsp; <ins>{ROLES[1]}</ins></h3>
 
 <p align="center">
 {label("play", "Play the sudoku", "#sudoku")}
@@ -384,7 +512,7 @@ def readme(stats, game):
 
 ## Top picks
 
-{posters(PICKS, "24%", ranked=True)}
+{posters(PICKS, "23%", ranked=True)}
 
 ## Episodes
 
@@ -392,15 +520,35 @@ def readme(stats, game):
 | :-- | :-- | :-- |
 {episodes}
 
-## Cast
+## Technologies
 
-{chr(10).join(label(f"cast-{slug(name)}", name) for name in CAST)}
+{total} tools across my projects. Open a group, hover over a badge to see where I used it, or click it to go to the project.
+
+{tech}
 
 ## Ratings
 
-| Contributions, last year | Current streak | Longest streak, last year | Repositories |
-| --: | --: | --: | --: |
-| {stats["contributions"]:,} | {days(stats["current"])} | {days(stats["longest"])} | {stats["repositories"]} |
+<p align="center">
+<img src="assets/years.svg" width="400" alt="{by_year}">
+<img src="assets/months.svg" width="400" alt="{by_month}">
+</p>
+
+| Last 12 months | Active days | Current streak | Longest streak | Repositories |
+| --: | --: | --: | --: | --: |
+| {stats["contributions"]:,} contributions | {stats["active"]} | {days(stats["current"])} | {days(stats["longest"])} | {stats["repositories"]} |
+
+<details>
+<summary>See the numbers behind the charts</summary>
+
+| Year | Contributions |
+| :-- | --: |
+{numbers}
+
+| Month | Contributions |
+| :-- | --: |
+{month_numbers}
+
+</details>
 """
 
 
