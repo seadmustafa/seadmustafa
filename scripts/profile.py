@@ -56,15 +56,15 @@ def api(path, body=None, method=None, token=None):
         return json.load(response)
 
 
-def fetch(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "profile-readme", "X-Requested-With": "XMLHttpRequest"})
+def fetch(url, **headers):
+    request = urllib.request.Request(url, headers={"User-Agent": "profile-readme", **headers})
     with urllib.request.urlopen(request, timeout=30) as response:
         return response.read().decode()
 
 
 def public_calendar(query=""):
     """Contributions per day as the profile page shows them, which can include private ones the API leaves out."""
-    page = fetch(f"https://github.com/users/{USER}/contributions{query}")
+    page = fetch(f"https://github.com/users/{USER}/contributions{query}", **{"X-Requested-With": "XMLHttpRequest"})
     dates = dict(re.findall(r'data-date="([\d-]+)" id="([^"]+)"', page))
     counts = {spot: 0 if text.startswith("No") else int(text.split()[0].replace(",", ""))
               for spot, text in re.findall(r'<tool-tip[^>]*? for="([^"]+)"[^>]*>\s*((?:No|[\d,]+) contributions?)', page)}
