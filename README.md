@@ -206,6 +206,10 @@
 | --: | --: | --: | --: | --: |
 | 513 contributions | 125 | 25 days | 25 days | 69 |
 
+## Reach
+
+<p align="center"><img src="https://komarev.com/ghpvc/?username=seadmustafa&amp;label=Profile+views&amp;color=ff6b35&amp;style=for-the-badge" alt="Profile views"></p>
+
 <details>
 <summary>See the numbers behind the charts</summary>
 

@@ -22,7 +22,7 @@ BOARD = ROOT / "data/sudoku.json"
 STATS = ROOT / "data/stats.json"
 TRAFFIC = ROOT / "data/traffic.json"
 VISITS = ROOT / "data/visits.json"
-COUNT_VISITS = False
+COUNT_VISITS = True
 COUNTER = f"https://komarev.com/ghpvc/?username={USER}&label=Profile+views&color=ff6b35&style=for-the-badge"
 FIRST_YEAR = 2016
 USERS = "200M+ users"
