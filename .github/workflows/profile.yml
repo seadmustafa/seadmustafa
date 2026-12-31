@@ -31,6 +31,8 @@ jobs:
           cache-dependency-path: scripts/requirements.txt
       - run: pip install -q -r scripts/requirements.txt
       - name: Play moves and rebuild the README
+        env:
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
         run: python scripts/profile.py "$RUNNER_TEMP/replies.json"
       - name: Save
         run: |

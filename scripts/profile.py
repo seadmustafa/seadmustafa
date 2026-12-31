@@ -20,7 +20,12 @@ REPO = os.environ.get("GITHUB_REPOSITORY", f"{USER}/{USER}")
 SITE = "https://seadmustafa.github.io"
 BOARD = ROOT / "data/sudoku.json"
 STATS = ROOT / "data/stats.json"
+TRAFFIC = ROOT / "data/traffic.json"
+VISITS = ROOT / "data/visits.json"
+COUNT_VISITS = False
+COUNTER = f"https://komarev.com/ghpvc/?username={USER}&label=Profile+views&color=ff6b35&style=for-the-badge"
 FIRST_YEAR = 2016
+USERS = "200M+ users"
 ROLES = ("Forward Deployed Engineer", "Solution Architect")
 CLUES = 36
 TITLE = "Sudoku move"
@@ -38,18 +43,76 @@ EPISODES = [
 
 
 # ---------- GitHub ----------
-def api(path, body=None, method=None):
+def api(path, body=None, method=None, token=None):
     request = urllib.request.Request(
         f"https://api.github.com/{path}",
         data=json.dumps(body).encode() if body is not None else None,
         method=method,
         headers={
-            "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+            "Authorization": f"Bearer {token or os.environ['GITHUB_TOKEN']}",
             "Accept": "application/vnd.github+json",
         },
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)
+
+
+def fetch(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "profile-readme", "X-Requested-With": "XMLHttpRequest"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return response.read().decode()
+
+
+def public_calendar(query=""):
+    """Contributions per day as the profile page shows them, which can include private ones the API leaves out."""
+    page = fetch(f"https://github.com/users/{USER}/contributions{query}")
+    dates = dict(re.findall(r'data-date="([\d-]+)" id="([^"]+)"', page))
+    counts = {spot: 0 if text.startswith("No") else int(text.split()[0].replace(",", ""))
+              for spot, text in re.findall(r'<tool-tip[^>]*? for="([^"]+)"[^>]*>\s*((?:No|[\d,]+) contributions?)', page)}
+    days = sorted((day, counts[spot]) for day, spot in dates.items())
+    if len(days) < 360:
+        raise ValueError("The contribution calendar has changed shape")
+    return days
+
+
+def fetch_traffic():
+    """Adds GitHub's daily clone and view counts to the history. GitHub itself keeps only 14 days."""
+    token = os.environ.get("TRAFFIC_TOKEN")
+    if not token:
+        return
+    saved = json.loads(TRAFFIC.read_text()) if TRAFFIC.exists() else {"days": {}}
+    today, fresh, totals, clones_by_repo = date.today().isoformat(), {}, {}, {}
+    repos = [r["name"] for r in api(f"users/{USER}/repos?per_page=100&type=owner") if not r["fork"]]
+    for repo in repos:
+        for kind in ("clones", "views"):
+            answer = api(f"repos/{USER}/{repo}/traffic/{kind}", token=token)
+            totals[kind] = totals.get(kind, 0) + answer["count"]
+            totals[f"unique_{kind}"] = totals.get(f"unique_{kind}", 0) + answer["uniques"]
+            if kind == "clones":
+                clones_by_repo[repo] = answer["count"]
+            for entry in answer[kind]:
+                day = fresh.setdefault(entry["timestamp"][:10], {"clones": 0, "views": 0})
+                day[kind] += entry["count"]
+    fresh.pop(today, None)
+    saved["days"] |= fresh
+    saved |= {"last14": totals, "repositories": len(repos), "top": max(clones_by_repo, key=clones_by_repo.get)}
+    TRAFFIC.write_text(json.dumps(saved, indent=1, sort_keys=True) + "\n")
+
+
+def fetch_visits():
+    """Turns the counter's running total into visits per day. Reading the counter adds one, so that one is left out."""
+    if not COUNT_VISITS:
+        return
+    numbers = re.findall(r">([\d,]+)<", fetch(COUNTER))
+    if not numbers:
+        raise ValueError("The visit counter sent no number")
+    total = int(numbers[-1].replace(",", ""))
+    saved = json.loads(VISITS.read_text()) if VISITS.exists() else {"days": {}}
+    today = date.today().isoformat()
+    if "total" in saved:
+        saved["days"][today] = saved["days"].get(today, 0) + max(0, total - saved["total"] - 1)
+    saved["total"] = total
+    VISITS.write_text(json.dumps(saved, indent=1) + "\n")
 
 
 def fetch_stats():
@@ -67,10 +130,17 @@ def fetch_stats():
     repos = api(f"users/{USER}/repos?sort=pushed&per_page=100&type=owner")
     skip = {*PICKS, USER, f"{USER}.github.io"}
     recent = [r["name"] for r in repos if not r["fork"] and not r["archived"] and r["name"] not in skip]
+    per_year = {str(y): user[f"y{y}"]["contributionCalendar"]["totalContributions"]
+                for y in range(FIRST_YEAR, last_year + 1)}
+    try:
+        days = public_calendar()
+        for y in per_year:
+            per_year[y] = sum(n for _, n in public_calendar(f"?from={y}-01-01&to={y}-12-31"))
+    except (OSError, ValueError, KeyError) as problem:
+        print(f"::warning::Using the API's contribution counts instead: {problem}")
     return summary(days, today) | {
-        "contributions": calendar["totalContributions"],
-        "years": {str(y): user[f"y{y}"]["contributionCalendar"]["totalContributions"]
-                  for y in range(FIRST_YEAR, last_year + 1)},
+        "contributions": sum(n for _, n in days),
+        "years": per_year,
         "repositories": api(f"users/{USER}")["public_repos"],
         "recent": recent[:4],
     }
@@ -233,22 +303,18 @@ def draw_hero(stats, today):
     picture = Image.open(ROOT / "assets/hero-base.webp").convert("RGBA")
     pen = ImageDraw.Draw(picture)
     pen.polygon([(96, 108), (96, 152), (130, 130)], fill="#ff6b35")
-    pen.text((152, 144), "Now streaming", ember, font(sans, 40), anchor="ls")
+    pen.text((152, 144), f"Now streaming, season {today.year - FIRST_YEAR + 1}", ember, font(sans, 40), anchor="ls")
     for word, y in (("SEAD", 398), ("MUSTAFA", 648)):
         pen.text((88, y), word, cream, font("Anton-Regular.ttf", 250), anchor="ls")
     for role, y in ((ROLES[0], 768), (ROLES[1], 850)):
         big = font(sans, 56)
         pen.text((92, y), role, cream, big, anchor="ls")
         pen.rounded_rectangle((94, y + 13, 92 + pen.textlength(role, big), y + 19), 3, fill="#ff6b35")
-    badge = f"Season {today.year - FIRST_YEAR + 1}"
-    small = font(sans, 36)
-    width = pen.textlength(badge, small) + 44
-    pen.rounded_rectangle((94, 898, 94 + width, 960), 12, outline="#ff6b35", width=4)
-    pen.text((116, 942), badge, ember, small, anchor="ls")
-    x = 94 + width + 36
-    for word in (f"{stats['repositories']} repositories", "Istanbul"):
-        pen.text((x, 942), word, cream, small, anchor="ls")
-        x += pen.textlength(word, small) + 36
+    small = font(sans, 38)
+    width = pen.textlength(USERS, small) + 44
+    pen.rounded_rectangle((94, 896, 94 + width, 962), 12, fill="#ff6b35")
+    pen.text((116, 943), USERS, "#1c0b03", small, anchor="ls")
+    pen.text((94 + width + 28, 943), "Products used internationally", cream, small, anchor="ls")
     picture.save(ROOT / "assets/hero.webp", quality=90, method=6)
 
 
@@ -340,6 +406,43 @@ def draw_chart(file, title, note, bars, label):
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">'
         f'<rect width="{width}" height="{height}" rx="14" fill="#120a07"/>{"".join(parts)}</svg>')
     return title
+
+
+def reach_section():
+    """Clones, repository views and profile visits. Each part appears once it has data."""
+    parts, pictures = [], []
+
+    def daily(file, title, note, days):
+        bars = [(str(int(day[8:])), n) for day, n in days]
+        pictures.append(f'<img src="assets/{file}.svg" width="400" alt="{title}">')
+        draw_chart(file, title, note, bars, set())
+
+    def span(days):
+        return " to ".join(f"{date.fromisoformat(d):%B} {int(d[8:])}" for d in (days[0][0], days[-1][0]))
+
+    if TRAFFIC.exists():
+        traffic = json.loads(TRAFFIC.read_text())
+        last = traffic["last14"]
+        days = [(d, v["clones"]) for d, v in sorted(traffic["days"].items())[-14:]]
+        daily("clones", f"My repositories were cloned {last['clones']:,} times in 14 days",
+              f"Clones per day, {span(days)}", days)
+        parts.append(
+            "| Last 14 days | Total | Unique per repository |\n| :-- | --: | --: |\n"
+            f"| Repository clones | {last['clones']:,} | {last['unique_clones']:,} |\n"
+            f"| Repository views | {last['views']:,} | {last['unique_views']:,} |\n\n"
+            f"Most cloned: [**{traffic['top']}**](https://github.com/{USER}/{traffic['top']}). "
+            f"Counted by GitHub across {traffic['repositories']} public repositories, automated clones included.")
+    if COUNT_VISITS:
+        visits = json.loads(VISITS.read_text()) if VISITS.exists() else {"days": {}}
+        days = sorted(visits["days"].items())[-14:]
+        if len(days) > 1:
+            average = round(sum(n for _, n in days) / len(days))
+            daily("visits", f"About {average:,} profile visits a day", f"Visits per day, {span(days)}", days)
+        parts.append(f'<p align="center"><img src="{escape(COUNTER)}" alt="Profile views"></p>')
+    if not parts:
+        return ""
+    charts = f'<p align="center">\n{chr(10).join(pictures)}\n</p>\n\n' if pictures else ""
+    return "\n## Reach\n\n" + charts + "\n\n".join(parts) + "\n"
 
 
 def draw_charts(stats):
@@ -480,15 +583,18 @@ def readme(stats, game):
     by_year, by_month = draw_charts(stats)
     numbers = "\n".join(f"| {y} | {n:,} |" for y, n in reversed(stats["years"].items()))
     month_numbers = "\n".join(f"| {date.fromisoformat(m + '-01'):%B %Y} | {n:,} |" for m, n in reversed(stats["months"].items()))
+    reach = reach_section()
     season = date.today().year - FIRST_YEAR + 1
     episodes = "\n".join(
         f"| S{season}:E{i} | [**{name}**](https://github.com/{USER}/{name}) | {line} |"
         for i, (name, line) in enumerate(EPISODES, 1))
     days = lambda n: f"{n} day{'' if n == 1 else 's'}"
     return f"""<!-- Built by scripts/profile.py. Edit that file: changes made here are overwritten. -->
-<a href="https://github.com/{USER}"><img src="assets/hero.webp" width="100%" alt="Sead Mustafa, {ROLES[0]} and {ROLES[1]}, now streaming."></a>
+<a href="https://github.com/{USER}"><img src="assets/hero.webp" width="100%" alt="Sead Mustafa, {ROLES[0]} and {ROLES[1]}, now streaming. {USERS} on products used internationally."></a>
 
 <h3 align="center"><ins>{ROLES[0]}</ins> &nbsp;/&nbsp; <ins>{ROLES[1]}</ins></h3>
+
+<p align="center"><b>I build products internationally, for international use. More than 200 million people use them.</b></p>
 
 <p align="center">
 {label("play", "Play the sudoku", "#sudoku")}
@@ -536,7 +642,7 @@ def readme(stats, game):
 | Last 12 months | Active days | Current streak | Longest streak | Repositories |
 | --: | --: | --: | --: | --: |
 | {stats["contributions"]:,} contributions | {stats["active"]} | {days(stats["current"])} | {days(stats["longest"])} | {stats["repositories"]} |
-
+{reach}
 <details>
 <summary>See the numbers behind the charts</summary>
 
@@ -567,6 +673,11 @@ def main():
             draw_hero(fresh, date.today())
         stats = fresh
         STATS.write_text(json.dumps(stats, indent=1) + "\n")
+        for step in (fetch_traffic, fetch_visits):
+            try:
+                step()
+            except (OSError, ValueError, KeyError) as problem:
+                print(f"::warning::{step.__name__} failed: {problem}")
     (ROOT / "README.md").write_text(readme(stats, game))
     if sys.argv[1:]:
         Path(sys.argv[1]).write_text(json.dumps(replies))
