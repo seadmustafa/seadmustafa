@@ -102,7 +102,11 @@ def fetch_visits():
     """Turns the counter's running total into visits per day. Reading the counter adds one, so that one is left out."""
     if not COUNT_VISITS:
         return
-    numbers = re.findall(r">([\d,]+)<", fetch(COUNTER))
+    # The counter doesn't answer GitHub's build machines, so read it through the image link on the profile page.
+    image = re.search(r'<img src="(https://camo\.githubusercontent\.com/[^"]+)"[^>]*komarev', fetch(f"https://github.com/{USER}"))
+    if not image:
+        raise ValueError("The visit counter isn't on the profile page yet")
+    numbers = re.findall(r">([\d,]+)<", fetch(image[1]))
     if not numbers:
         raise ValueError("The visit counter sent no number")
     total = int(numbers[-1].replace(",", ""))
