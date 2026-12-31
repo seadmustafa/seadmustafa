@@ -438,8 +438,8 @@ def board_html(game):
                 link = f"https://github.com/{REPO}/issues/new?{query}"
                 image = f'<a href="{escape(link)}">{image}</a>'
             else:
-                # GitHub links a bare picture to its file. An empty link target keeps filled squares inert.
-                image = f"<a>{image}</a>"
+                # GitHub links a bare picture to its file, so filled squares point back at the board instead.
+                image = f'<a href="#sudoku">{image}</a>'
             cells.append(image)
         rows.append("".join(cells))
     return '<p align="center">' + "<br>".join(rows) + "</p>"
