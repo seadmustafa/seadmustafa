@@ -17,7 +17,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 USER = "seadmustafa"
 REPO = os.environ.get("GITHUB_REPOSITORY", f"{USER}/{USER}")
-SITE = "https://seadmustafa.github.io"
 BOARD = ROOT / "data/sudoku.json"
 STATS = ROOT / "data/stats.json"
 TRAFFIC = ROOT / "data/traffic.json"
@@ -487,8 +486,7 @@ def draw_static():
                     (ROOT / f"assets/cells/{kind}{n or ''}-{row}{col}.svg").write_text(
                         '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'
                         f'<path d="M0 0h32v32H0z" fill="{fill}"/>{text}{lines}</svg>')
-    labels = [("play", "Play the sudoku", "#ff6b35", "#1c0b03"), ("website", "Website", "#120a07", "#fbf3ea"),
-              ("repositories", "All repositories", "#120a07", "#fbf3ea")]
+    labels = [("play", "Play the sudoku", "#ff6b35", "#1c0b03"), ("repositories", "All repositories", "#120a07", "#fbf3ea")]
     (ROOT / "assets/labels").mkdir(exist_ok=True)
     for file, text, fill, ink in labels:
         path, end = glyphs(text, 15, 18, 27.5, "Inter-SemiBold.ttf")
@@ -569,9 +567,9 @@ def readme(stats, game):
     else:
         log = '<p align="center">No moves yet. The first one is yours.</p>'
     def badge(item):
-        site = item["repos"] == ["site"]
-        link = SITE if site else f"https://github.com/{USER}/{item['repos'][0]}"
-        used = "Listed on my website" if site else "Used in " + ", ".join(item["repos"])
+        # Tools without a public project of their own open the list of repositories.
+        link = f"https://github.com/{USER}/{item['repos'][0]}" if item["repos"] else f"https://github.com/{USER}?tab=repositories"
+        used = "Used in " + ", ".join(item["repos"]) if item["repos"] else "Part of my toolkit"
         return (f'<a href="{link}"><img src="assets/badges/{slug(item["name"])}.svg" height="36" '
                 f'alt="{item["name"]}" title="{item["name"]}. {used}"></a>')
 
@@ -598,7 +596,6 @@ def readme(stats, game):
 
 <p align="center">
 {label("play", "Play the sudoku", "#sudoku")}
-{label("website", "Website", SITE)}
 {label("repositories", "All repositories", f"https://github.com/{USER}?tab=repositories")}
 </p>
 

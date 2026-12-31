@@ -7,7 +7,6 @@
 
 <p align="center">
 <a href="#sudoku"><img src="assets/labels/play.svg" height="44" alt="Play the sudoku"></a>
-<a href="https://seadmustafa.github.io"><img src="assets/labels/website.svg" height="44" alt="Website"></a>
 <a href="https://github.com/seadmustafa?tab=repositories"><img src="assets/labels/repositories.svg" height="44" alt="All repositories"></a>
 </p>
 
@@ -108,8 +107,8 @@
 <a href="https://github.com/seadmustafa/dino-rush-ar"><img src="assets/badges/arcore.svg" height="36" alt="ARCore" title="ARCore. Used in dino-rush-ar"></a>
 <a href="https://github.com/seadmustafa/dino-rush-ar"><img src="assets/badges/sceneview.svg" height="36" alt="SceneView" title="SceneView. Used in dino-rush-ar"></a>
 <a href="https://github.com/seadmustafa/dino-rush-ar"><img src="assets/badges/three-js.svg" height="36" alt="three.js" title="three.js. Used in dino-rush-ar"></a>
-<a href="https://seadmustafa.github.io"><img src="assets/badges/angular.svg" height="36" alt="Angular" title="Angular. Listed on my website"></a>
-<a href="https://seadmustafa.github.io"><img src="assets/badges/ionic.svg" height="36" alt="Ionic" title="Ionic. Listed on my website"></a>
+<a href="https://github.com/seadmustafa?tab=repositories"><img src="assets/badges/angular.svg" height="36" alt="Angular" title="Angular. Part of my toolkit"></a>
+<a href="https://github.com/seadmustafa?tab=repositories"><img src="assets/badges/ionic.svg" height="36" alt="Ionic" title="Ionic. Part of my toolkit"></a>
 
 </details>
 
@@ -126,8 +125,8 @@
 <a href="https://github.com/seadmustafa/jobboard"><img src="assets/badges/elasticsearch.svg" height="36" alt="Elasticsearch" title="Elasticsearch. Used in jobboard"></a>
 <a href="https://github.com/seadmustafa/jobboard"><img src="assets/badges/kibana.svg" height="36" alt="Kibana" title="Kibana. Used in jobboard"></a>
 <a href="https://github.com/seadmustafa/FXAPI"><img src="assets/badges/h2.svg" height="36" alt="H2" title="H2. Used in FXAPI, loanapi"></a>
-<a href="https://seadmustafa.github.io"><img src="assets/badges/mysql.svg" height="36" alt="MySQL" title="MySQL. Listed on my website"></a>
-<a href="https://seadmustafa.github.io"><img src="assets/badges/oracle.svg" height="36" alt="Oracle" title="Oracle. Listed on my website"></a>
+<a href="https://github.com/seadmustafa?tab=repositories"><img src="assets/badges/mysql.svg" height="36" alt="MySQL" title="MySQL. Part of my toolkit"></a>
+<a href="https://github.com/seadmustafa?tab=repositories"><img src="assets/badges/oracle.svg" height="36" alt="Oracle" title="Oracle. Part of my toolkit"></a>
 
 </details>
 
@@ -150,9 +149,9 @@
 <a href="https://github.com/seadmustafa/polyglot-bank"><img src="assets/badges/kubernetes.svg" height="36" alt="Kubernetes" title="Kubernetes. Used in polyglot-bank"></a>
 <a href="https://github.com/seadmustafa/polyglot-bank"><img src="assets/badges/helm.svg" height="36" alt="Helm" title="Helm. Used in polyglot-bank"></a>
 <a href="https://github.com/seadmustafa/polyglot-bank"><img src="assets/badges/github-actions.svg" height="36" alt="GitHub Actions" title="GitHub Actions. Used in polyglot-bank, FT_Platform"></a>
-<a href="https://seadmustafa.github.io"><img src="assets/badges/aws.svg" height="36" alt="AWS" title="AWS. Listed on my website"></a>
-<a href="https://seadmustafa.github.io"><img src="assets/badges/azure.svg" height="36" alt="Azure" title="Azure. Listed on my website"></a>
-<a href="https://seadmustafa.github.io"><img src="assets/badges/heroku.svg" height="36" alt="Heroku" title="Heroku. Listed on my website"></a>
+<a href="https://github.com/seadmustafa?tab=repositories"><img src="assets/badges/aws.svg" height="36" alt="AWS" title="AWS. Part of my toolkit"></a>
+<a href="https://github.com/seadmustafa?tab=repositories"><img src="assets/badges/azure.svg" height="36" alt="Azure" title="Azure. Part of my toolkit"></a>
+<a href="https://github.com/seadmustafa?tab=repositories"><img src="assets/badges/heroku.svg" height="36" alt="Heroku" title="Heroku. Part of my toolkit"></a>
 <a href="https://github.com/seadmustafa/polyglot-bank"><img src="assets/badges/nginx.svg" height="36" alt="nginx" title="nginx. Used in polyglot-bank, FrenchTacos"></a>
 <a href="https://github.com/seadmustafa/FT_Platform"><img src="assets/badges/caddy.svg" height="36" alt="Caddy" title="Caddy. Used in FT_Platform"></a>
 <a href="https://github.com/seadmustafa/polyglot-bank"><img src="assets/badges/prometheus.svg" height="36" alt="Prometheus" title="Prometheus. Used in polyglot-bank"></a>
@@ -163,7 +162,7 @@
 <a href="https://github.com/seadmustafa/polyglot-bank"><img src="assets/badges/gradle.svg" height="36" alt="Gradle" title="Gradle. Used in polyglot-bank, dino-rush-ar"></a>
 <a href="https://github.com/seadmustafa/polyglot-bank"><img src="assets/badges/pnpm.svg" height="36" alt="pnpm" title="pnpm. Used in polyglot-bank"></a>
 <a href="https://github.com/seadmustafa/polyglot-bank"><img src="assets/badges/uv.svg" height="36" alt="uv" title="uv. Used in polyglot-bank"></a>
-<a href="https://seadmustafa.github.io"><img src="assets/badges/git.svg" height="36" alt="Git" title="Git. Listed on my website"></a>
+<a href="https://github.com/seadmustafa?tab=repositories"><img src="assets/badges/git.svg" height="36" alt="Git" title="Git. Part of my toolkit"></a>
 
 </details>
 
