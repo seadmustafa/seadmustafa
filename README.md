@@ -198,20 +198,20 @@
 ## Ratings
 
 <p align="center">
-<img src="assets/years.svg" width="400" alt="495 contributions in 2026, 3.0 times my previous best year">
-<img src="assets/months.svg" width="400" alt="December alone, with 194, beat every year before 2026">
+<img src="assets/years.svg" width="400" alt="512 contributions in 2026, 3.1 times my previous best year">
+<img src="assets/months.svg" width="400" alt="December alone, with 207, beat every year before 2026">
 </p>
 
 | Last 12 months | Active days | Current streak | Longest streak | Repositories |
 | --: | --: | --: | --: | --: |
-| 496 contributions | 124 | 25 days | 25 days | 69 |
+| 513 contributions | 125 | 25 days | 25 days | 69 |
 
 <details>
 <summary>See the numbers behind the charts</summary>
 
 | Year | Contributions |
 | :-- | --: |
-| 2026 | 495 |
+| 2026 | 512 |
 | 2025 | 73 |
 | 2024 | 2 |
 | 2023 | 10 |
@@ -225,10 +225,10 @@
 
 | Month | Contributions |
 | :-- | --: |
-| December 2026 | 194 |
+| December 2026 | 207 |
 | November 2026 | 36 |
-| October 2026 | 54 |
-| September 2026 | 31 |
+| October 2026 | 57 |
+| September 2026 | 32 |
 | August 2026 | 25 |
 | July 2026 | 29 |
 | June 2026 | 70 |
