@@ -219,8 +219,6 @@
 
 Most cloned: [**polyglot-bank**](https://github.com/seadmustafa/polyglot-bank). Counted by GitHub across 24 public repositories, automated clones included. Someone who opens two repositories counts once in each.
 
-<p align="center"><img src="https://komarev.com/ghpvc/?username=seadmustafa&amp;label=Profile+views&amp;color=ff6b35&amp;style=for-the-badge" alt="Profile views"></p>
-
 <details>
 <summary>See the numbers behind the charts</summary>
 
