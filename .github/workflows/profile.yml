@@ -32,7 +32,7 @@ jobs:
       - run: pip install -q -r scripts/requirements.txt
       - name: Play moves and rebuild the README
         env:
-          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+          TRAFFIC_TOKEN: ${{ secrets.SEAD_TOKEN }}
         run: python scripts/profile.py "$RUNNER_TEMP/replies.json"
       - name: Save
         run: |

@@ -90,8 +90,10 @@ def fetch_traffic():
             if kind == "clones":
                 clones_by_repo[repo] = answer["count"]
             for entry in answer[kind]:
-                day = fresh.setdefault(entry["timestamp"][:10], {"clones": 0, "views": 0})
+                day = fresh.setdefault(entry["timestamp"][:10], {"clones": 0, "views": 0, "visitors": 0})
                 day[kind] += entry["count"]
+                if kind == "views":
+                    day["visitors"] += entry["uniques"]
     fresh.pop(today, None)
     saved["days"] |= fresh
     saved |= {"last14": totals, "repositories": len(repos), "top": max(clones_by_repo, key=clones_by_repo.get)}
@@ -429,12 +431,16 @@ def reach_section():
         days = [(d, v["clones"]) for d, v in sorted(traffic["days"].items())[-14:]]
         daily("clones", f"My repositories were cloned {last['clones']:,} times in 14 days",
               f"Clones per day, {span(days)}", days)
+        people = [(d, v["visitors"]) for d, v in sorted(traffic["days"].items())[-14:]]
+        daily("visitors", f"{last['unique_views']:,} unique visitors to my repositories in 14 days",
+              f"Unique visitors per day, {span(people)}", people)
         parts.append(
             "| Last 14 days | Total | Unique per repository |\n| :-- | --: | --: |\n"
             f"| Repository clones | {last['clones']:,} | {last['unique_clones']:,} |\n"
             f"| Repository views | {last['views']:,} | {last['unique_views']:,} |\n\n"
             f"Most cloned: [**{traffic['top']}**](https://github.com/{USER}/{traffic['top']}). "
-            f"Counted by GitHub across {traffic['repositories']} public repositories, automated clones included.")
+            f"Counted by GitHub across {traffic['repositories']} public repositories, automated clones included. "
+            "Someone who opens two repositories counts once in each.")
     if COUNT_VISITS:
         visits = json.loads(VISITS.read_text()) if VISITS.exists() else {"days": {}}
         days = sorted(visits["days"].items())[-14:]
