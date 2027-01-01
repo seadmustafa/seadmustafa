@@ -7,6 +7,7 @@ import os
 import random
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date
@@ -52,8 +53,13 @@ def api(path, body=None, method=None, token=None):
             "Accept": "application/vnd.github+json",
         },
     )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as problem:
+        reason = json.loads(problem.read() or b"{}").get("message", "")
+        needs = problem.headers.get("X-Accepted-GitHub-Permissions", "")
+        raise OSError(f"{problem.code} for {path}: {reason}. Needs: {needs}") from problem
 
 
 def fetch(url, **headers):
