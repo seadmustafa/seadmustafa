@@ -38,12 +38,12 @@
 
 | Episode | Title | Logline |
 | :-- | :-- | :-- |
-| S11:E1 | [**polyglot-bank**](https://github.com/seadmustafa/polyglot-bank) | A digital bank built as microservices in six languages |
-| S11:E2 | [**cited-rag**](https://github.com/seadmustafa/cited-rag) | Ask your documents a question and see the page each answer came from |
-| S11:E3 | [**mobility-logistics-system**](https://github.com/seadmustafa/mobility-logistics-system) | Booking and operations for a coach line between Albania, Italy and France |
-| S11:E4 | [**FT_Platform**](https://github.com/seadmustafa/FT_Platform) | One platform for seven restaurant branches in Tirana, from order to receipt |
-| S11:E5 | [**dino-rush-ar**](https://github.com/seadmustafa/dino-rush-ar) | A T-Rex that bursts out of your floor in augmented reality |
-| S11:E6 | [**JobFinder**](https://github.com/seadmustafa/JobFinder) | Finds new developer jobs and sends them to your WhatsApp |
+| S12:E1 | [**polyglot-bank**](https://github.com/seadmustafa/polyglot-bank) | A digital bank built as microservices in six languages |
+| S12:E2 | [**cited-rag**](https://github.com/seadmustafa/cited-rag) | Ask your documents a question and see the page each answer came from |
+| S12:E3 | [**mobility-logistics-system**](https://github.com/seadmustafa/mobility-logistics-system) | Booking and operations for a coach line between Albania, Italy and France |
+| S12:E4 | [**FT_Platform**](https://github.com/seadmustafa/FT_Platform) | One platform for seven restaurant branches in Tirana, from order to receipt |
+| S12:E5 | [**dino-rush-ar**](https://github.com/seadmustafa/dino-rush-ar) | A T-Rex that bursts out of your floor in augmented reality |
+| S12:E6 | [**JobFinder**](https://github.com/seadmustafa/JobFinder) | Finds new developer jobs and sends them to your WhatsApp |
 
 ## Technologies
 
@@ -197,13 +197,13 @@
 ## Ratings
 
 <p align="center">
-<img src="assets/years.svg" width="400" alt="516 contributions in 2026, 3.2 times my previous best year">
-<img src="assets/months.svg" width="400" alt="December alone, with 211, beat every year before 2026">
+<img src="assets/years.svg" width="400" alt="517 contributions in 2026, 3.2 times my previous best year">
+<img src="assets/months.svg" width="400" alt="December alone, with 212, beat every year before 2026">
 </p>
 
 | Last 12 months | Active days | Current streak | Longest streak | Repositories |
 | --: | --: | --: | --: | --: |
-| 517 contributions | 125 | 25 days | 25 days | 69 |
+| 518 contributions | 125 | 25 days | 25 days | 69 |
 
 ## Reach
 
@@ -214,7 +214,7 @@
 
 | Year | Contributions |
 | :-- | --: |
-| 2026 | 516 |
+| 2026 | 517 |
 | 2025 | 73 |
 | 2024 | 2 |
 | 2023 | 10 |
@@ -228,7 +228,7 @@
 
 | Month | Contributions |
 | :-- | --: |
-| December 2026 | 211 |
+| December 2026 | 212 |
 | November 2026 | 36 |
 | October 2026 | 57 |
 | September 2026 | 32 |
