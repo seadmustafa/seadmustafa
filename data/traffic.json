@@ -1,0 +1,82 @@
+{
+ "days": {
+  "2026-12-18": {
+   "clones": 683,
+   "views": 19,
+   "visitors": 5
+  },
+  "2026-12-19": {
+   "clones": 72,
+   "views": 2,
+   "visitors": 2
+  },
+  "2026-12-20": {
+   "clones": 1242,
+   "views": 102,
+   "visitors": 3
+  },
+  "2026-12-21": {
+   "clones": 559,
+   "views": 37,
+   "visitors": 6
+  },
+  "2026-12-22": {
+   "clones": 348,
+   "views": 25,
+   "visitors": 9
+  },
+  "2026-12-23": {
+   "clones": 383,
+   "views": 36,
+   "visitors": 8
+  },
+  "2026-12-24": {
+   "clones": 734,
+   "views": 39,
+   "visitors": 9
+  },
+  "2026-12-25": {
+   "clones": 210,
+   "views": 16,
+   "visitors": 7
+  },
+  "2026-12-26": {
+   "clones": 333,
+   "views": 89,
+   "visitors": 9
+  },
+  "2026-12-27": {
+   "clones": 186,
+   "views": 11,
+   "visitors": 3
+  },
+  "2026-12-28": {
+   "clones": 188,
+   "views": 6,
+   "visitors": 3
+  },
+  "2026-12-29": {
+   "clones": 216,
+   "views": 30,
+   "visitors": 7
+  },
+  "2026-12-30": {
+   "clones": 106,
+   "views": 18,
+   "visitors": 8
+  },
+  "2026-12-31": {
+   "clones": 795,
+   "views": 83,
+   "visitors": 11
+  }
+ },
+ "last14": {
+  "clones": 6055,
+  "unique_clones": 910,
+  "unique_views": 63,
+  "views": 513
+ },
+ "repositories": 24,
+ "top": "polyglot-bank"
+}

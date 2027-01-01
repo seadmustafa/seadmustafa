@@ -207,6 +207,18 @@
 
 ## Reach
 
+<p align="center">
+<img src="assets/clones.svg" width="400" alt="My repositories were cloned 6,055 times in 14 days">
+<img src="assets/visitors.svg" width="400" alt="63 unique visitors to my repositories in 14 days">
+</p>
+
+| Last 14 days | Total | Unique per repository |
+| :-- | --: | --: |
+| Repository clones | 6,055 | 910 |
+| Repository views | 513 | 63 |
+
+Most cloned: [**polyglot-bank**](https://github.com/seadmustafa/polyglot-bank). Counted by GitHub across 24 public repositories, automated clones included. Someone who opens two repositories counts once in each.
+
 <p align="center"><img src="https://komarev.com/ghpvc/?username=seadmustafa&amp;label=Profile+views&amp;color=ff6b35&amp;style=for-the-badge" alt="Profile views"></p>
 
 <details>
